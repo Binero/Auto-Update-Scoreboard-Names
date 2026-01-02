@@ -1,0 +1,30 @@
+{
+    "schemaVersion": 1,
+    "id": "auto-update-scoreboard-names",
+    "version": "${version}",
+    "name": "Auto-Update Scoreboard Names",
+    "description": "Automatically update scoreboard names of players who changed their Minecraft username.",
+    "authors": [
+        {
+            "name": "Binero",
+            "contact": {
+                "email": "contact@binero.xyz"
+            }
+        }
+    ],
+    "contact": {
+        "email": "contact@binero.xyz",
+        "sources": "https://github.com/Binero/Auto-Update-Scoreboard-Names",
+        "issues": "https://github.com/Binero/Auto-Update-Scoreboard-Names/issues"
+    },
+    "license": "ARR",
+    "icon": "assets/auto-update-scoreboard-names/icon.png",
+    "environment": "*",
+    "entrypoints": {},
+    "mixins": ["auto-update-scoreboard-names.mixins.json"],
+    "depends": {
+        "fabricloader": ">=0.18.4",
+        "minecraft": "~1.21.11",
+        "java": ">=21"
+    }
+}
