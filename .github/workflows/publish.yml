@@ -1,0 +1,41 @@
+# Publish the mod to Modrinth automatically whenever a version-number tag
+# (e.g. 1.2.3 or v1.2.3) is pushed.
+name: publish
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+jobs:
+  publish:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: validate gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
+      - name: setup jdk 25
+        uses: actions/setup-java@v4
+        with:
+          java-version: 25
+          distribution: 'microsoft'
+      - name: make gradlew executable
+        run: chmod +x ./gradlew
+      - name: determine version
+        id: version
+        # Strip a leading "v" from the tag so 1.2.3 and v1.2.3 both yield 1.2.3.
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+      - name: build
+        run: ./gradlew build -Pmod_version=${{ steps.version.outputs.version }}
+      - name: publish to modrinth
+        uses: Kir-Antipov/mc-publish@v3.3.0
+        with:
+          modrinth-id: auto-update-scoreboard-names
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          files: build/libs/!(*-sources).jar
+          version: ${{ steps.version.outputs.version }}
+          version-type: release
+          loaders: fabric
+          # game-versions are auto-detected from the `minecraft` dependency in
+          # fabric.mod.json, so there is no version list to maintain here.
