@@ -4,6 +4,7 @@ plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 	id 'maven-publish'
     id 'com.diffplug.spotless' version "${spotless_version}"
+	id 'com.modrinth.minotaur' version '2.9.0'
 }
 
 version = project.mod_version
@@ -84,6 +85,20 @@ spotless {
     }
 }
 
+modrinth {
+	projectId = 'auto-update-scoreboard-names'
+	versionNumber = project.version
+	versionType = 'release'
+	uploadFile = file("build/libs/${project.archives_base_name}-${project.version}.jar")
+	gameVersions = [project.minecraft_version]
+	loaders = ['fabric']
+	// token is read from the MODRINTH_TOKEN environment variable
+}
+
+// Loom's remapJar produces the upload file; assemble builds it before we publish.
+tasks.named('modrinth') {
+	dependsOn 'assemble'
+}
 
 // configure the maven publication
 publishing {
